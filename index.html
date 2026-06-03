@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>منصة السادس الاعدادي | 6th Academy - التسجيل المتكامل</title>
+    <!-- Tailwind CSS CDN (للتطوير فقط) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2e1065 100%);
+            background-attachment: fixed;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .glass-card:hover { transform: translateY(-4px); box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4); }
+        .input-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.2s;
+            color: white;
+        }
+        .input-glass:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #a855f7;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(168,85,247,0.4);
+        }
+        .input-glass::placeholder { color: rgba(255,255,255,0.6); }
+        .btn-gradient {
+            background: linear-gradient(95deg, #8b5cf6, #d946ef);
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px -6px rgba(139,92,246,0.4);
+        }
+        .btn-gradient:hover { transform: scale(0.98); background: linear-gradient(95deg, #7c3aed, #c026d3); }
+        .logo-circle {
+            background: linear-gradient(145deg, #facc15, #f59e0b);
+            box-shadow: 0 12px 25px -8px rgba(250,204,21,0.4);
+        }
+        .message-box {
+            background: rgba(0,0,0,0.5);
+            border-right: 4px solid #f97316;
+        }
+        .success-bg { border-right-color: #10b981; }
+        .error-bg { border-right-color: #ef4444; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .tab-active {
+            background: rgba(255,255,255,0.2);
+            border-bottom: 3px solid #facc15;
+            color: #facc15;
+            font-weight: bold;
+        }
+        .tab-inactive {
+            background: transparent;
+            color: rgba(255,255,255,0.7);
+            border-bottom: 3px solid transparent;
+        }
+        .tab-inactive:hover { background: rgba(255,255,255,0.1); color: white; }
+        select.input-glass option { background: #1e1b4b; color: white; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #a855f7; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 md:p-6">
+    <div class="w-full max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8 md:mb-10">
+            <div class="flex justify-center mb-4">
+                <div class="logo-circle w-24 h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center shadow-2xl">
+                    <span class="text-4xl md:text-5xl font-black text-gray-900 drop-shadow-md">6<span class="text-2xl md:text-3xl">th</span></span>
+                </div>
+            </div>
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-wide drop-shadow-lg">منصة السادس الاعدادي</h1>
+            <p class="text-purple-200 text-base md:text-lg mt-2 font-medium">بوابة المستقبل — سجل بياناتك الكاملة وتابع حلمك</p>
+        </div>
+
+        <!-- Auth Container (Tabs) -->
+        <div id="authContainer" class="transition-all duration-300">
+            <div class="glass-card p-6 md:p-8">
+                <div class="flex justify-center gap-4 mb-8 border-b border-white/20 pb-2">
+                    <button id="showLoginTab" class="tab-active text-lg font-semibold px-6 py-2 rounded-t-xl flex items-center gap-2"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+                    <button id="showSignupTab" class="tab-inactive text-lg font-semibold px-6 py-2 rounded-t-xl flex items-center gap-2"><i class="fas fa-user-plus"></i> إنشاء حساب</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginFormContainer">
+                    <form id="loginForm">
+                        <div class="mb-5"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-envelope ml-1"></i> البريد الإلكتروني</label><input type="email" id="loginEmail" required class="input-glass w-full px-4 py-3 rounded-xl text-white" placeholder="example@student.com"></div>
+                        <div class="mb-6"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-lock ml-1"></i> كلمة المرور</label><input type="password" id="loginPassword" required class="input-glass w-full px-4 py-3 rounded-xl text-white" placeholder="••••••••"></div>
+                        <div id="loginMessage" class="message-box p-3 rounded-xl text-sm text-white mb-4 hidden"></div>
+                        <button type="submit" id="loginBtn" class="btn-gradient w-full py-3 rounded-xl font-bold text-white text-lg flex items-center justify-center gap-2"><i class="fas fa-arrow-left"></i> دخول</button>
+                    </form>
+                    <p class="text-center text-white/40 text-xs mt-5">حسابك يتضمن ملفاً شخصياً كاملاً</p>
+                </div>
+
+                <!-- Signup Form (مع قائمة المحافظات) -->
+                <div id="signupFormContainer" class="hidden">
+                    <form id="signupForm">
+                        <!-- الاسم الثلاثي -->
+                        <div class="mb-4"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-user-graduate ml-1"></i> الاسم الثلاثي (كامل)</label><input type="text" id="fullName" required class="input-glass w-full px-4 py-3 rounded-xl text-white" placeholder="محمد أحمد علي"></div>
+                        
+                        <!-- المحافظة (قائمة منسدلة كاملة) -->
+                        <div class="mb-4"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-map-marker-alt ml-1"></i> المحافظة</label>
+                            <select id="governorate" required class="input-glass w-full px-4 py-3 rounded-xl text-white bg-transparent">
+                                <option value="" disabled selected>-- اختر المحافظة --</option>
+                                <option value="بغداد">بغداد</option>
+                                <option value="الأنبار">الأنبار</option>
+                                <option value="البصرة">البصرة</option>
+                                <option value="أربيل">أربيل</option>
+                                <option value="دهوك">دهوك</option>
+                                <option value="السليمانية">السليمانية</option>
+                                <option value="كركوك">كركوك</option>
+                                <option value="نينوى">نينوى</option>
+                                <option value="صلاح الدين">صلاح الدين</option>
+                                <option value="ديالى">ديالى</option>
+                                <option value="واسط">واسط</option>
+                                <option value="ميسان">ميسان</option>
+                                <option value="ذي قار">ذي قار</option>
+                                <option value="النجف">النجف</option>
+                                <option value="كربلاء">كربلاء</option>
+                                <option value="بابل">بابل</option>
+                                <option value="القادسية">القادسية</option>
+                                <option value="المثنى">المثنى</option>
+                                <option value="حلبجة">حلبجة</option>
+                            </select>
+                        </div>
+                        
+                        <!-- اسم المدرسة -->
+                        <div class="mb-4"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-school ml-1"></i> اسم المدرسة</label><input type="text" id="schoolName" required class="input-glass w-full px-4 py-3 rounded-xl text-white" placeholder="إعدادية المتميزين"></div>
+                        
+                        <!-- البريد الإلكتروني -->
+                        <div class="mb-4"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-envelope ml-1"></i> البريد الإلكتروني</label><input type="email" id="signupEmail" required class="input-glass w-full px-4 py-3 rounded-xl text-white" placeholder="student@example.com"></div>
+                        
+                        <!-- كلمة السر -->
+                        <div class="mb-4"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-lock ml-1"></i> كلمة المرور (6 أحرف على الأقل)</label><input type="password" id="signupPassword" required class="input-glass w-full px-4 py-3 rounded-xl text-white" placeholder="********"></div>
+                        
+                        <!-- تأكيد كلمة السر -->
+                        <div class="mb-4"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-check-circle ml-1"></i> تأكيد كلمة المرور</label><input type="password" id="signupConfirm" required class="input-glass w-full px-4 py-3 rounded-xl text-white" placeholder="أعد كتابة كلمة المرور"></div>
+                        
+                        <!-- حلمك (قائمة منسدلة) -->
+                        <div class="mb-5"><label class="block text-white/90 text-sm font-semibold mb-2"><i class="fas fa-dream ml-1"></i> ما هو حلمك؟</label>
+                            <select id="dream" required class="input-glass w-full px-4 py-3 rounded-xl text-white bg-transparent">
+                                <option value="" disabled selected>-- اختر حلمك --</option>
+                                <option value="دكتور">👨‍⚕️ دكتور</option>
+                                <option value="مهندس">👷 مهندس</option>
+                                <option value="طيار">✈️ طيار</option>
+                                <option value="مبرمج">💻 مبرمج</option>
+                                <option value="معلم">📚 معلم</option>
+                                <option value="رجل أعمال">💼 رجل أعمال</option>
+                                <option value="اخرى">✨ آخر (أكتبه)</option>
+                            </select>
+                            <input type="text" id="customDream" class="input-glass w-full mt-2 px-4 py-2 rounded-xl text-white hidden" placeholder="اكتب حلمك هنا...">
+                        </div>
+                        
+                        <div id="signupMessage" class="message-box p-3 rounded-xl text-sm text-white mb-4 hidden"></div>
+                        <button type="submit" id="signupBtn" class="btn-gradient w-full py-3 rounded-xl font-bold text-white text-lg flex items-center justify-center gap-2 bg-gradient-to-l from-emerald-600 to-teal-600"><i class="fas fa-user-plus"></i> إنشاء حساب كامل</button>
+                    </form>
+                    <p class="text-center text-white/40 text-xs mt-5">بإكمال التسجيل يتم حفظ بياناتك الشخصية وحلمك في قاعدة البيانات</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard (ملف شخصي محسن) -->
+        <div id="userDashboard" class="glass-card p-6 md:p-8 hidden transition-all">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-white/20 pb-5">
+                <div class="flex items-center gap-4">
+                    <div class="bg-amber-400/20 w-14 h-14 rounded-full flex items-center justify-center"><i class="fas fa-id-card text-3xl text-amber-300"></i></div>
+                    <div class="text-right">
+                        <h3 class="text-2xl font-bold text-white" id="dashboardName">مرحباً بك</h3>
+                        <p id="userEmailDisplay" class="text-purple-200 text-sm">البريد: user@example.com</p>
+                        <p class="text-white/60 text-xs">جلستك محفوظة تلقائياً في المتصفح</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="bg-red-500/80 hover:bg-red-600 px-6 py-2 rounded-xl text-white font-bold flex items-center gap-2 shadow-lg"><i class="fas fa-sign-out-alt"></i> تسجيل خروج</button>
+            </div>
+            <!-- معلومات إضافية -->
+            <div class="grid md:grid-cols-2 gap-4 mt-6 text-right">
+                <div class="bg-white/5 rounded-2xl p-4"><i class="fas fa-map-marker-alt text-amber-300 ml-2"></i> <span class="font-semibold text-white">المحافظة:</span> <span id="profileGovernorate" class="text-white/80">-</span></div>
+                <div class="bg-white/5 rounded-2xl p-4"><i class="fas fa-school text-emerald-300 ml-2"></i> <span class="font-semibold text-white">المدرسة:</span> <span id="profileSchool" class="text-white/80">-</span></div>
+                <div class="bg-white/5 rounded-2xl p-4 col-span-2"><i class="fas fa-dream text-purple-300 ml-2"></i> <span class="font-semibold text-white">حلمك المستقبلي:</span> <span id="profileDream" class="text-white/80 font-bold">-</span></div>
+            </div>
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div class="bg-white/10 rounded-2xl p-4"><i class="fas fa-book-open text-amber-300 text-2xl"></i><p class="font-bold mt-2">المواد الدراسية</p><p class="text-xs text-white/70">قريباً</p></div>
+                <div class="bg-white/10 rounded-2xl p-4"><i class="fas fa-chart-line text-emerald-300 text-2xl"></i><p class="font-bold mt-2">تتبع التقدم</p><p class="text-xs text-white/70">لوحة إحصاءات</p></div>
+                <div class="bg-white/10 rounded-2xl p-4"><i class="fas fa-users text-purple-300 text-2xl"></i><p class="font-bold mt-2">مجموعات المناقشة</p><p class="text-xs text-white/70">تواصل مع زملائك</p></div>
+            </div>
+        </div>
+        <div class="text-center mt-8 text-white/40 text-sm"><i class="fas fa-database ml-1"></i> متصل بـ Supabase • جدول student_profiles يخزن الاسم والمحافظة والمدرسة والحلم</div>
+    </div>
+
+    <script>
+        (function() {
+            // ======================== SUPABASE CONFIG =========================
+            // ⚠️ استبدل هذه القيم بمفاتيح مشروعك من Supabase (Project Settings > API)
+            const SUPABASE_URL = 'https://your-project.supabase.co';     // 👈 استبدل
+            const SUPABASE_ANON_KEY = 'your-anon-key';                  // 👈 استبدل
+
+            let supabaseInstance = null;
+            let supabaseReady = false;
+
+            // تهيئة Supabase
+            if (SUPABASE_URL !== 'https://your-project.supabase.co' && SUPABASE_ANON_KEY !== 'your-anon-key') {
+                try {
+                    supabaseInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                    supabaseReady = true;
+                    console.log("✅ Supabase متصل بنجاح");
+                } catch(e) { console.error(e); }
+            }
+
+            if (!supabaseReady) {
+                const warnDiv = document.createElement('div');
+                warnDiv.className = 'fixed bottom-4 left-4 right-4 bg-red-600 text-white p-3 rounded-xl text-sm z-50 text-center';
+                warnDiv.innerHTML = '⚠️ يرجى إدخال SUPABASE_URL و SUPABASE_ANON_KEY الصحيحين من مشروعك في Supabase.';
+                document.body.appendChild(warnDiv);
+                setTimeout(() => warnDiv.remove(), 8000);
+            }
+
+            // DOM elements
+            const authContainer = document.getElementById('authContainer');
+            const userDashboard = document.getElementById('userDashboard');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const loginEmail = document.getElementById('loginEmail');
+            const loginPassword = document.getElementById('loginPassword');
+            const signupEmail = document.getElementById('signupEmail');
+            const signupPassword = document.getElementById('signupPassword');
+            const signupConfirm = document.getElementById('signupConfirm');
+            const fullName = document.getElementById('fullName');
+            const governorateSelect = document.getElementById('governorate');
+            const schoolName = document.getElementById('schoolName');
+            const dreamSelect = document.getElementById('dream');
+            const customDreamInput = document.getElementById('customDream');
+            const loginMessageDiv = document.getElementById('loginMessage');
+            const signupMessageDiv = document.getElementById('signupMessage');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const userEmailDisplay = document.getElementById('userEmailDisplay');
+            const dashboardNameSpan = document.getElementById('dashboardName');
+            const profileGovernorateSpan = document.getElementById('profileGovernorate');
+            const profileSchoolSpan = document.getElementById('profileSchool');
+            const profileDreamSpan = document.getElementById('profileDream');
+            const showLoginTab = document.getElementById('showLoginTab');
+            const showSignupTab = document.getElementById('showSignupTab');
+            const loginFormContainer = document.getElementById('loginFormContainer');
+            const signupFormContainer = document.getElementById('signupFormContainer');
+            const loginBtn = document.getElementById('loginBtn');
+            const signupBtn = document.getElementById('signupBtn');
+
+            function showMessage(element, message, isError = true) {
+                if (!element) return;
+                element.textContent = message;
+                element.classList.remove('hidden', 'success-bg', 'error-bg');
+                if (isError) element.classList.add('error-bg', 'bg-red-900/40');
+                else element.classList.add('success-bg', 'bg-green-900/40');
+                setTimeout(() => element.classList.add('hidden'), 5000);
+            }
+
+            function setActiveTab(isLogin) {
+                if(isLogin) {
+                    showLoginTab.classList.add('tab-active'); showLoginTab.classList.remove('tab-inactive');
+                    showSignupTab.classList.add('tab-inactive'); showSignupTab.classList.remove('tab-active');
+                    loginFormContainer.classList.remove('hidden'); signupFormContainer.classList.add('hidden');
+                } else {
+                    showSignupTab.classList.add('tab-active'); showSignupTab.classList.remove('tab-inactive');
+                    showLoginTab.classList.add('tab-inactive'); showLoginTab.classList.remove('tab-active');
+                    signupFormContainer.classList.remove('hidden'); loginFormContainer.classList.add('hidden');
+                }
+                if(loginMessageDiv) loginMessageDiv.classList.add('hidden');
+                if(signupMessageDiv) signupMessageDiv.classList.add('hidden');
+            }
+
+            async function loadUserProfile(userId) {
+                if (!supabaseReady) return;
+                const { data, error } = await supabaseInstance.from('student_profiles').select('full_name, governorate, school_name, dream').eq('id', userId).single();
+                if (error) {
+                    console.error("خطأ في جلب الملف الشخصي:", error);
+                    dashboardNameSpan.innerText = "مرحباً بك";
+                    profileGovernorateSpan.innerText = "غير متوفر";
+                    profileSchoolSpan.innerText = "غير متوفر";
+                    profileDreamSpan.innerText = "غير متوفر";
+                    return;
+                }
+                if (data) {
+                    dashboardNameSpan.innerText = `مرحباً ${data.full_name || "الطالب"}`;
+                    profileGovernorateSpan.innerText = data.governorate || "—";
+                    profileSchoolSpan.innerText = data.school_name || "—";
+                    profileDreamSpan.innerText = data.dream || "لم يحدد";
+                }
+            }
+
+            async function updateUIFromSession() {
+                if (!supabaseReady) {
+                    authContainer.classList.remove('hidden');
+                    userDashboard.classList.add('hidden');
+                    return;
+                }
+                const { data: { session } } = await supabaseInstance.auth.getSession();
+                if (session?.user) {
+                    authContainer.classList.add('hidden');
+                    userDashboard.classList.remove('hidden');
+                    if (userEmailDisplay) userEmailDisplay.textContent = session.user.email;
+                    await loadUserProfile(session.user.id);
+                } else {
+                    authContainer.classList.remove('hidden');
+                    userDashboard.classList.add('hidden');
+                }
+            }
+
+            async function handleLogout() {
+                if(!supabaseReady) return;
+                await supabaseInstance.auth.signOut();
+                await updateUIFromSession();
+                setActiveTab(true);
+                const toast = document.createElement('div'); toast.className = 'fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-2 rounded-full text-sm z-50'; toast.innerText = 'تم تسجيل الخروج'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),2000);
+            }
+
+            function handleDreamChange() {
+                if(dreamSelect.value === 'اخرى') customDreamInput.classList.remove('hidden');
+                else customDreamInput.classList.add('hidden');
+            }
+            if(dreamSelect) dreamSelect.addEventListener('change', handleDreamChange);
+
+            async function handleSignup(e) {
+                e.preventDefault();
+                if (!supabaseReady) { showMessage(signupMessageDiv, "⚠️ Supabase غير مهيأ، الرجاء تحديث المفاتيح.", true); return; }
+                const email = signupEmail.value.trim();
+                const password = signupPassword.value.trim();
+                const confirm = signupConfirm.value.trim();
+                const full = fullName.value.trim();
+                const governorate = governorateSelect.value;
+                const school = schoolName.value.trim();
+                let dreamValue = dreamSelect.value;
+                if (dreamValue === 'اخرى') dreamValue = customDreamInput.value.trim();
+                if (!dreamValue) dreamValue = "غير محدد";
+                
+                if (!email || !password || !confirm || !full || !governorate || !school) {
+                    showMessage(signupMessageDiv, "جميع الحقول الأساسية مطلوبة (الاسم، المحافظة، المدرسة، البريد، كلمة السر)", true);
+                    return;
+                }
+                if (password !== confirm) { showMessage(signupMessageDiv, "كلمة المرور وتأكيدها غير متطابقتين", true); return; }
+                if (password.length < 6) { showMessage(signupMessageDiv, "كلمة المرور يجب أن تكون 6 أحرف على الأقل", true); return; }
+                
+                signupBtn.disabled = true; signupBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء الحساب...';
+                
+                const { data: authData, error: authError } = await supabaseInstance.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+                if (authError) {
+                    let errMsg = authError.message.includes("User already registered") ? "البريد مسجل مسبقاً، يرجى تسجيل الدخول" : authError.message;
+                    showMessage(signupMessageDiv, errMsg, true);
+                    signupBtn.disabled = false; signupBtn.innerHTML = '<i class="fas fa-user-graduate"></i> إنشاء حساب كامل';
+                    return;
+                }
+                const userId = authData.user?.id;
+                if (!userId) { showMessage(signupMessageDiv, "حدث خطأ أثناء إنشاء الحساب، حاول مرة أخرى", true); signupBtn.disabled = false; return; }
+                
+                const { error: profileError } = await supabaseInstance.from('student_profiles').insert([{ id: userId, full_name: full, governorate: governorate, school_name: school, dream: dreamValue }]);
+                if (profileError) {
+                    console.error("فشل إدخال بيانات الملف الشخصي:", profileError);
+                    showMessage(signupMessageDiv, "تم إنشاء الحساب لكن فشل حفظ بياناتك الإضافية. يرجى التواصل مع الدعم.", true);
+                } else {
+                    let successMsg = "🎉 تم إنشاء الحساب بنجاح مع بياناتك الشخصية! ";
+                    if (authData.user?.confirmation_sent_at) successMsg += "تم إرسال رابط التفعيل لبريدك، بعد التفعيل يمكنك تسجيل الدخول.";
+                    else successMsg += "يمكنك الآن تسجيل الدخول مباشرة.";
+                    showMessage(signupMessageDiv, successMsg, false);
+                    signupForm.reset(); 
+                    customDreamInput.classList.add('hidden');
+                    if(loginEmail) loginEmail.value = email;
+                    setActiveTab(true);
+                }
+                signupBtn.disabled = false; signupBtn.innerHTML = '<i class="fas fa-user-graduate"></i> إنشاء حساب كامل';
+            }
+
+            async function handleLogin(e) {
+                e.preventDefault();
+                if(!supabaseReady) { showMessage(loginMessageDiv, "Supabase غير مهيأ", true); return; }
+                const email = loginEmail.value.trim(), password = loginPassword.value.trim();
+                if(!email || !password) { showMessage(loginMessageDiv, "أدخل البريد وكلمة المرور", true); return; }
+                loginBtn.disabled = true; loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الدخول...';
+                const { error } = await supabaseInstance.auth.signInWithPassword({ email, password });
+                if(error) {
+                    let msg = error.message.includes("Invalid login") ? "بريد أو كلمة سر خاطئة" : error.message;
+                    showMessage(loginMessageDiv, msg, true);
+                    loginBtn.disabled = false; loginBtn.innerHTML = '<i class="fas fa-arrow-left"></i> دخول';
+                    return;
+                }
+                showMessage(loginMessageDiv, "✅ تم تسجيل الدخول، جاري تحميل ملفك الشخصي...", false);
+                await updateUIFromSession();
+                loginBtn.disabled = false; loginBtn.innerHTML = '<i class="fas fa-arrow-left"></i> دخول';
+                loginForm.reset();
+            }
+
+            // Event listeners
+            if(showLoginTab) showLoginTab.addEventListener('click', () => setActiveTab(true));
+            if(showSignupTab) showSignupTab.addEventListener('click', () => setActiveTab(false));
+            if(loginForm) loginForm.addEventListener('submit', handleLogin);
+            if(signupForm) signupForm.addEventListener('submit', handleSignup);
+            if(logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+            
+            if(supabaseReady) {
+                supabaseInstance.auth.onAuthStateChange(async (event, session) => {
+                    await updateUIFromSession();
+                    if(event === 'SIGNED_IN') loadUserProfile(session?.user?.id);
+                });
+            }
+            
+            window.addEventListener('DOMContentLoaded', async () => { await updateUIFromSession(); setActiveTab(true); });
+            
+            // عرض تعليمات SQL لإنشاء الجدول في وحدة التحكم
+            if(supabaseReady && SUPABASE_URL !== 'https://your-project.supabase.co') {
+                console.log(`
+                ═══════════════════════════════════════════════════════════════
+                🔧 قم بإنشاء الجدول التالي في SQL Editor داخل Supabase:
+                
+                CREATE TABLE IF NOT EXISTS student_profiles (
+                  id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
+                  full_name TEXT NOT NULL,
+                  governorate TEXT NOT NULL,
+                  school_name TEXT NOT NULL,
+                  dream TEXT,
+                  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+                );
+                
+                ALTER TABLE student_profiles ENABLE ROW LEVEL SECURITY;
+                CREATE POLICY "users_can_view_own" ON student_profiles FOR SELECT USING (auth.uid() = id);
+                CREATE POLICY "users_can_insert_own" ON student_profiles FOR INSERT WITH CHECK (auth.uid() = id);
+                CREATE POLICY "users_can_update_own" ON student_profiles FOR UPDATE USING (auth.uid() = id);
+                ═══════════════════════════════════════════════════════════════
+                `);
+            }
+        })();
+    </script>
+</body>
+</html>
